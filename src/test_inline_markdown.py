@@ -1,6 +1,6 @@
 import unittest
 from textnode import TextNode, TextType
-from inline_markdown import split_nodes_delimiter, extract_markdown_images, extract_markdown_links, split_nodes_image, split_nodes_link
+from inline_markdown import split_nodes_delimiter, extract_markdown_images, extract_markdown_links, split_nodes_image, split_nodes_link, text_to_textnodes
 
 
 class TestSplitNodesDelimiter(unittest.TestCase):
@@ -163,6 +163,55 @@ class TestSplitNodesImageAndLink(unittest.TestCase):
                 TextNode("boot dev", TextType.LINK, "https://boot.dev"),
             ],
             new_nodes
+        )
+
+class TestTextToTextNode(unittest.TestCase):
+    def test_all_in_one(self):
+        text = "This is **text** with an _italic_ word and a `code block` and an ![obi wan image](https://i.imgur.com/fJRm4Vk.jpeg) and a [link](https://boot.dev)"
+        result = text_to_textnodes(text)
+        self.assertListEqual(
+            [
+                TextNode("This is ", TextType.TEXT),
+                TextNode("text", TextType.BOLD),
+                TextNode(" with an ", TextType.TEXT),
+                TextNode("italic", TextType.ITALIC),
+                TextNode(" word and a ", TextType.TEXT),
+                TextNode("code block", TextType.CODE),
+                TextNode(" and an ", TextType.TEXT),
+                TextNode("obi wan image", TextType.IMAGE, "https://i.imgur.com/fJRm4Vk.jpeg"),
+                TextNode(" and a ", TextType.TEXT),
+                TextNode("link", TextType.LINK, "https://boot.dev"),
+            ],
+            result
+        )
+    
+    def test_plain_text(self):
+        text = "Hello world"
+        result = text_to_textnodes(text)
+        self.assertListEqual(
+            [
+                TextNode("Hello world", TextType.TEXT)
+            ],
+            result
+        )
+    
+    def test_empty_input(self):
+        text = ""
+        result = text_to_textnodes(text)
+        self.assertListEqual([], result)
+    
+
+    def test_multiple_of_same_type(self):
+        text = "This is **bold** and this is also **bold**"
+        result = text_to_textnodes(text)
+        self.assertListEqual(
+            [
+                TextNode("This is ", TextType.TEXT),
+                TextNode("bold", TextType.BOLD),
+                TextNode(" and this is also ", TextType.TEXT),
+                TextNode("bold", TextType.BOLD)
+            ],
+            result
         )
 
 

@@ -1,6 +1,6 @@
 import unittest
 from textnode import TextNode, TextType
-from inline_markdown import split_nodes_delimiter, extract_markdown_images, extract_markdown_links
+from inline_markdown import split_nodes_delimiter, extract_markdown_images, extract_markdown_links, split_nodes_image, split_nodes_link
 
 
 class TestSplitNodesDelimiter(unittest.TestCase):
@@ -128,6 +128,43 @@ class TestMarkdownExtract(unittest.TestCase):
             [("boot dev", "https://www.boot.dev"), ("youtube", "https://www.youtube.com")],
             matches
         )
+
+
+class TestSplitNodesImageAndLink(unittest.TestCase):
+    def test_split_images(self):
+        node = TextNode(
+            "This is text with an ![image](https://example.com/img.png) and another ![second image](https://example.com/img2.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ", TextType.TEXT),
+                TextNode("image", TextType.IMAGE, "https://example.com/img.png"),
+                TextNode(" and another ", TextType.TEXT),
+                TextNode(
+                    "second image", TextType.IMAGE, "https://example.com/img2.png"
+                ),
+            ],
+            new_nodes
+        )
+
+    def test_split_links(self):
+        node = TextNode(
+            "This is text with a link [youtube](https://youtube.com) and a second link [boot dev](https://boot.dev)",
+            TextType.TEXT
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with a link ", TextType.TEXT),
+                TextNode("youtube", TextType.LINK, "https://youtube.com"),
+                TextNode(" and a second link ", TextType.TEXT),
+                TextNode("boot dev", TextType.LINK, "https://boot.dev"),
+            ],
+            new_nodes
+        )
+
 
 
 if __name__ == "__main__":

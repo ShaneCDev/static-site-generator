@@ -95,7 +95,7 @@ def ul_helper(block) -> ParentNode:
     content = block.split('\n')
     list_item = []
     for line in content:
-        clean = line.lstrip('- ')
+        clean = line[2:]
         list_item.append(ParentNode('li', text_to_children(clean)))
     return ParentNode('ul', list_item)
 

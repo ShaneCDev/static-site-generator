@@ -32,7 +32,7 @@ class LeafNode(HTMLNode):
     
 
     def to_html(self):
-        if not self.value:
+        if self.value is None:
             raise ValueError("All leaf nodes must have a value")
         elif not self.tag:
             return self.value
@@ -52,7 +52,7 @@ class ParentNode(HTMLNode):
     
 
     def to_html(self):
-        if not self.tag:
+        if self.tag is None:
             raise ValueError("All Parent nodes must have a tag")
         elif self.children is None:
             raise ValueError("All Parent nodes must have children")

@@ -1,8 +1,6 @@
 import os
 from block import markdown_to_html_node
-from htmlnode import ParentNode
 from extract_title import extract_title
-from copystatic import copy_files_recursive
 
 def generate_page(from_path, template_path, dest_path):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
@@ -29,3 +27,15 @@ def generate_page(from_path, template_path, dest_path):
     complete_template = open(dest_path, "w")
     complete_template.write(template)
     complete_template.close()
+
+
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+    for root, dirs, files in os.walk(dir_path_content):
+        for file in files:
+            print(f"Found file: {file} in {root}")
+            if file.endswith(".md"):
+                content_file_path = os.path.join(root, file)
+                relative_path = os.path.relpath(content_file_path, dir_path_content)
+                dest_file_path = os.path.join(dest_dir_path, relative_path)
+                dest_file_path = os.path.splitext(dest_file_path)[0] + ".html"
+                generate_page(content_file_path, template_path, dest_file_path)
